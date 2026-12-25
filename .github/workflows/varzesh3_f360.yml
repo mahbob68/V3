@@ -1,8 +1,6 @@
 name: Varzesh3 & Football360 to MyDot (PHP)
 
 on:
-  schedule:
-    - cron: '*/30 * * * *'   # اجرای خودکار هر ۳۰ دقیقه یک بار
   workflow_dispatch:
 
 permissions:
