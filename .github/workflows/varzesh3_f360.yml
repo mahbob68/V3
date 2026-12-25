@@ -1,0 +1,49 @@
+name: Varzesh3 & Football360 to MyDot (PHP)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # اجرای خودکار هر ۳۰ دقیقه یک بار
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: varzesh3-f360-mydot
+  cancel-in-progress: false
+
+jobs:
+  run-php-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, mbstring, xml, simplexml, json, gd
+          tools: none
+
+      - name: Run PHP Sports Bot
+        env:
+          MYDOT_USER: ${{ secrets.MYDOT_USER }}
+          MYDOT_PASS: ${{ secrets.MYDOT_PASS }}
+          MAX_POSTS_PER_RUN: "5"
+          MAX_STORIES_PER_RUN: "2"
+          DELAY_BETWEEN_POSTS: "15"
+        run: php news_bot.php
+
+      - name: Save History Files
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in sent_varzesh3.json sent_stories_f360.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+          git diff --staged --quiet || (git commit -m "Update Varzesh3 & Football360 history" && git pull --rebase && git push)
